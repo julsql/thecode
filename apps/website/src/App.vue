@@ -86,7 +86,11 @@
         </nav>
 
         <div class="header-actions">
-          <div class="lang-switch" role="group" :aria-label="t('lang_switch_label')">
+          <div
+            class="lang-switch"
+            role="group"
+            :aria-label="t('lang_switch_label')"
+          >
             <button
               type="button"
               class="lang-btn"
@@ -205,7 +209,13 @@
         <div class="footer-grid">
           <div class="footer-col footer-brand-col">
             <router-link :to="localePath('')" class="footer-brand">
-              <img :src="Logo" alt="TheCode" class="footer-logo" loading="lazy" decoding="async" />
+              <img
+                :src="Logo"
+                alt="TheCode"
+                class="footer-logo"
+                loading="lazy"
+                decoding="async"
+              />
               <span>TheCode</span>
             </router-link>
             <p class="footer-tag">{{ t("footer_tagline") }}</p>
@@ -214,25 +224,44 @@
           <div class="footer-col">
             <h2 class="footer-heading">{{ t("footer_links_product") }}</h2>
             <router-link :to="localePath('')">{{ t("nav_home") }}</router-link>
-            <router-link :to="localePath('about')">{{ t("nav_about") }}</router-link>
-            <router-link :to="localePath('generate')">{{ t("nav_generator") }}</router-link>
-            <router-link :to="localePath('vault')">{{ t("nav_vault") }}</router-link>
+            <router-link :to="localePath('about')">{{
+              t("nav_about")
+            }}</router-link>
+            <router-link :to="localePath('generate')">{{
+              t("nav_generator")
+            }}</router-link>
+            <router-link :to="localePath('vault')">{{
+              t("nav_vault")
+            }}</router-link>
             <router-link v-if="!fromApp" :to="localePath('pricing')">{{
               t("nav_pricing")
             }}</router-link>
-            <router-link :to="localePath('account')">{{ t("nav_account") }}</router-link>
+            <router-link :to="localePath('account')">{{
+              t("nav_account")
+            }}</router-link>
           </div>
 
           <div class="footer-col">
             <h2 class="footer-heading">{{ t("footer_links_resources") }}</h2>
-            <router-link :to="localePath('tutorial')">{{ t("nav_tutorial") }}</router-link>
-            <router-link :to="localePath('contact')">{{ t("nav_contact") }}</router-link>
-            <a href="https://github.com/julsql/thecode" target="_blank" rel="noopener">GitHub</a>
+            <router-link :to="localePath('tutorial')">{{
+              t("nav_tutorial")
+            }}</router-link>
+            <router-link :to="localePath('contact')">{{
+              t("nav_contact")
+            }}</router-link>
+            <a
+              href="https://github.com/julsql/thecode"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
           </div>
 
           <div class="footer-col">
             <h2 class="footer-heading">{{ t("footer_links_legal") }}</h2>
-            <router-link :to="localePath('privacy')">{{ t("nav_privacy") }}</router-link>
+            <router-link :to="localePath('privacy')">{{
+              t("nav_privacy")
+            }}</router-link>
             <!-- Les mentions légales attendent l'identité de l'éditrice : une
                  page pleine de « à compléter » ne renseigne personne. Remplir
                  `src/legal/identity.ts` la remet en ligne, lien compris. -->
@@ -244,9 +273,12 @@
             <router-link v-if="plansOpen" :to="localePath('terms')">
               {{ t("nav_terms") }}
             </router-link>
-            <a href="https://github.com/julsql/thecode" target="_blank" rel="noopener">{{
-              t("footer_src")
-            }}</a>
+            <a
+              href="https://github.com/julsql/thecode"
+              target="_blank"
+              rel="noopener"
+              >{{ t("footer_src") }}</a
+            >
           </div>
         </div>
 
@@ -259,7 +291,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, watch } from "vue";
+import { computed, defineComponent, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import Logo from "@/assets/logo.svg";
 import { useI18n } from "@/i18n";
@@ -299,20 +331,25 @@ export default defineComponent({
         return false;
       }
     };
-    const fromApp = ref(readFromApp());
-    watch(
-      () => route.query.from,
-      (from) => {
-        if (from !== "app") return;
-        fromApp.value = true;
-        try {
-          sessionStorage.setItem(FROM_APP_KEY, "1");
-        } catch {
-          // Navigation privée : le masquage vaut au moins pour cette page.
-        }
-      },
-      { immediate: true },
-    );
+    // Lu après montage : le HTML prérendu contient les tarifs, l'hydratation
+    // doit partir du même état.
+    const fromApp = ref(false);
+    onMounted(() => {
+      if (readFromApp()) fromApp.value = true;
+      watch(
+        () => route.query.from,
+        (from) => {
+          if (from !== "app") return;
+          fromApp.value = true;
+          try {
+            sessionStorage.setItem(FROM_APP_KEY, "1");
+          } catch {
+            // Navigation privée : le masquage vaut au moins pour cette page.
+          }
+        },
+        { immediate: true },
+      );
+    });
     const legalReady = identityPublished();
 
     return {
@@ -451,7 +488,11 @@ export default defineComponent({
 
 .nav-link.is-active {
   color: var(--text);
-  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.35), rgb(var(--deep-rgb) / 0.35));
+  background: linear-gradient(
+    135deg,
+    rgb(var(--accent-rgb) / 0.35),
+    rgb(var(--deep-rgb) / 0.35)
+  );
   box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
 }
 
@@ -557,7 +598,11 @@ export default defineComponent({
 }
 
 .mobile-link.is-active {
-  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.3), rgb(var(--deep-rgb) / 0.3));
+  background: linear-gradient(
+    135deg,
+    rgb(var(--accent-rgb) / 0.3),
+    rgb(var(--deep-rgb) / 0.3)
+  );
 }
 
 .panel-fade-enter-active,
