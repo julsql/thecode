@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # Étape 2 : Serve avec Nginx
-FROM nginx:alpine
+FROM nginx:stable-alpine
 # L'image amont peut avoir un temps de retard sur les correctifs d'Alpine
 # (libexpat, CVE-2026-93990) : on applique ceux déjà publiés.
 RUN apk upgrade --no-cache
