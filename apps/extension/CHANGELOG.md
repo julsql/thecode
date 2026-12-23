@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.2](https://github.com/julsql/thecode/compare/extension-v3.0.1...extension-v3.0.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* patch vulnerable dependencies and move website to nginx stable ([#44](https://github.com/julsql/thecode/issues/44)) ([83bfafa](https://github.com/julsql/thecode/commit/83bfafa99dd3dee11d80903df5a2b977255ec0fa))
+* vault sync across devices, login detection, vault under account ([#34](https://github.com/julsql/thecode/issues/34)) ([d4a03a3](https://github.com/julsql/thecode/commit/d4a03a314b520ab023bcb51f4755beace28fe5b4))
+
 ## [3.0.1](https://github.com/julsql/thecode/compare/extension-v3.0.0...extension-v3.0.1) (2026-09-27)
 
 

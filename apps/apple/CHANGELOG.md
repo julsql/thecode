@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/julsql/thecode/compare/apple-v3.0.1...apple-v3.0.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* vault sync across devices, login detection, vault under account ([#34](https://github.com/julsql/thecode/issues/34)) ([d4a03a3](https://github.com/julsql/thecode/commit/d4a03a314b520ab023bcb51f4755beace28fe5b4))
+
 ## [3.0.1](https://github.com/julsql/thecode/compare/apple-v3.0.0...apple-v3.0.1) (2026-09-27)
 
 
