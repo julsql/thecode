@@ -7,7 +7,12 @@
         <p class="subtitle fadeIn delay-2">{{ t("hero_subtitle") }}</p>
 
         <div class="install fadeIn delay-3">
-          <a class="btn-install" :href="current.url" target="_blank" rel="noopener">
+          <a
+            class="btn-install"
+            :href="current.url"
+            target="_blank"
+            rel="noopener"
+          >
             <span class="btn-install-icon" aria-hidden="true">
               <img :src="current.icon" :alt="''" />
             </span>
@@ -58,7 +63,14 @@
       <h2>{{ t("features_title") }}</h2>
       <div class="feature-list">
         <div class="feature fadeIn">
-          <img src="https://img.icons8.com/?size=500&id=13534&format=png&color=ffffff" alt="" />
+          <img
+            src="https://img.icons8.com/?size=500&id=13534&format=png&color=ffffff"
+            alt=""
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
+          />
           <h3>{{ t("feature_security_title") }}</h3>
           <p>{{ t("feature_security_p1") }}</p>
           <p>{{ t("feature_security_p2") }}</p>
@@ -67,6 +79,10 @@
           <img
             src="https://img.icons8.com/?size=500&id=pcD8bVCCf7dC&format=png&color=ffffff"
             alt=""
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
           />
           <h3>{{ t("feature_memory_title") }}</h3>
           <p>{{ t("feature_memory_p1") }}</p>
@@ -76,13 +92,24 @@
           <img
             src="https://img.icons8.com/?size=500&id=GbRPcEhEje0f&format=png&color=ffffff"
             alt=""
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
           />
           <h3>{{ t("feature_multi_title") }}</h3>
           <p>{{ t("feature_multi_p1") }}</p>
           <p>{{ t("feature_multi_p2") }}</p>
         </div>
         <div class="feature fadeIn delay-3">
-          <img src="https://img.icons8.com/?size=500&id=13814&format=png&color=ffffff" alt="" />
+          <img
+            src="https://img.icons8.com/?size=500&id=13814&format=png&color=ffffff"
+            alt=""
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
+          />
           <h3>{{ t("feature_offline_title") }}</h3>
           <p>{{ t("feature_offline_p1") }}</p>
         </div>
@@ -92,7 +119,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, onMounted, ref } from "vue";
 import Logo from "@/assets/logo.png";
 import ChromeIcon from "@/assets/chrome.png";
 import FirefoxIcon from "@/assets/firefox.png";
@@ -102,7 +129,8 @@ import GithubIcon from "@/assets/github.png";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 
-type PlatformId = "chrome" | "firefox" | "edge" | "opera" | "ios" | "macos" | "android";
+type PlatformId =
+  "chrome" | "firefox" | "edge" | "opera" | "ios" | "macos" | "android";
 
 interface Platform {
   id: PlatformId;
@@ -114,8 +142,10 @@ interface Platform {
 const CHROME_STORE =
   "https://chromewebstore.google.com/detail/thecode/jeknefpalcipdlnbeboefonmnlejepen";
 const FIREFOX_STORE = "https://addons.mozilla.org/fr/firefox/addon/thecode/";
-const APP_STORE = "https://apps.apple.com/app/thecode-password-manager/id6753169043";
-const PLAY_STORE = "https://play.google.com/store/apps/details?id=fr.juliette.thecode&hl=fr";
+const APP_STORE =
+  "https://apps.apple.com/app/thecode-password-manager/id6753169043";
+const PLAY_STORE =
+  "https://play.google.com/store/apps/details?id=fr.juliette.thecode&hl=fr";
 
 const PLATFORMS: Record<PlatformId, Platform> = {
   chrome: {
@@ -171,7 +201,11 @@ function detectPlatform(): PlatformId {
   if (/OPR\/|Opera/.test(ua)) return "opera";
   if (/Firefox\//.test(ua)) return "firefox";
   // Safari sur Mac : pas d'extension Safari, on propose l'app macOS.
-  if (/Macintosh|Mac OS X/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium/.test(ua)) {
+  if (
+    /Macintosh|Mac OS X/.test(ua) &&
+    /Safari/.test(ua) &&
+    !/Chrome|Chromium/.test(ua)
+  ) {
     return "macos";
   }
   if (/Chrome\/|Chromium/.test(ua)) return "chrome";
@@ -182,18 +216,31 @@ export default defineComponent({
   name: "Home",
   setup() {
     const { t, localePath } = useI18n();
-    const detected = detectPlatform();
+    // Détectée après montage : le HTML prérendu ne connaît pas le navigateur,
+    // et l'hydratation ne corrige pas un lien divergent.
+    const detected = ref<PlatformId>("chrome");
+    onMounted(() => {
+      detected.value = detectPlatform();
+    });
 
     const current = computed(() => {
-      const p = PLATFORMS[detected];
+      const p = PLATFORMS[detected.value];
       return { url: p.url, icon: p.icon, label: t(p.labelKey) };
     });
 
     const others = computed(() => {
-      const order: PlatformId[] = ["chrome", "firefox", "edge", "opera", "ios", "macos", "android"];
-      const seenUrls = new Set<string>([PLATFORMS[detected].url]);
+      const order: PlatformId[] = [
+        "chrome",
+        "firefox",
+        "edge",
+        "opera",
+        "ios",
+        "macos",
+        "android",
+      ];
+      const seenUrls = new Set<string>([PLATFORMS[detected.value].url]);
       return order
-        .filter((id) => id !== detected)
+        .filter((id) => id !== detected.value)
         .filter((id) => {
           const url = PLATFORMS[id].url;
           if (seenUrls.has(url)) return false;
@@ -458,7 +505,11 @@ export default defineComponent({
 
 .feature {
   position: relative;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.02)
+  );
   padding: 32px 24px;
   border-radius: 20px;
   border: 1px solid var(--border-soft);
@@ -475,7 +526,11 @@ export default defineComponent({
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(400px 200px at 0% 0%, rgb(var(--accent-rgb) / 0.18), transparent 60%);
+  background: radial-gradient(
+    400px 200px at 0% 0%,
+    rgb(var(--accent-rgb) / 0.18),
+    transparent 60%
+  );
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -509,7 +564,11 @@ export default defineComponent({
   height: 56px;
   padding: 12px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgb(var(--glow-rgb) / 0.25), rgb(var(--accent-rgb) / 0.25));
+  background: linear-gradient(
+    135deg,
+    rgb(var(--glow-rgb) / 0.25),
+    rgb(var(--accent-rgb) / 0.25)
+  );
   border: 1px solid var(--border-soft);
 }
 
