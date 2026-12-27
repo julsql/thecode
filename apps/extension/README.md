@@ -65,6 +65,8 @@ On iPhone, iPad and Mac, use the [Apple apps](../apple/README.md) and their Auto
 
 ## 📦 Installation for development
 
+Prerequisites: `make`, `rsync`, `zip` and Python 3 to package; Node.js and npm to run the tests.
+
 From the repository root, `make pack-extension` builds `dist/extension/chrome/` and
 `dist/extension/firefox/` (each with the right `manifest.json`), plus a zip of each.
 
@@ -109,9 +111,10 @@ https://thecode.julsql.fr/en/privacy.
 
 ## 🧪 Testing
 
-- Unit tests (Jest): `cd js-test && npm test`
+- Unit tests (Jest): `cd js-test && npm ci && npm test`
 - Conformance with the shared vectors: `make test-conformance` from the repository root
-- End-to-end (Playwright): `make test-e2e` from the repository root
+- End-to-end (Playwright): `make test-e2e` from the repository root, after
+  `cd e2e && npm ci && npx playwright install chromium` the first time
 
 ## 🛠 Development Notes
 

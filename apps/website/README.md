@@ -87,6 +87,8 @@ The sync service it talks to (`https://thecode-api.julsql.fr`) lives in `apps/ap
 
 ## 📦 Installation
 
+Prerequisites: Node.js and npm (CI uses Node 26).
+
 From the repository root, `make setup` installs everything. Or, for the website alone:
 
 ```shell
@@ -111,6 +113,21 @@ Preview the production build:
 ```shell
 npm run preview
 ```
+
+The website needs no environment variables.
+
+### Docker
+
+```shell
+cd apps/website
+docker compose up -d --build   # nginx on http://localhost:8002
+```
+
+## 🚀 Deployment
+
+A push to `main` touching the website or `shared/` runs the conformance tests, then
+`.github/workflows/website.yml` builds the image, pushes it to `ghcr.io/julsql/thecode/website` and
+calls the Keel webhook, which redeploys it.
 
 ## 🧪 Tests
 

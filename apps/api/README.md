@@ -22,11 +22,19 @@ Google- or Apple-only accounts), refresh tokens and the list of connected device
 
 Full protocol: `shared/spec/vault-sync.md` and `shared/spec/default-settings.md`.
 
+## Stack
+
+Python 3.11+, FastAPI, Uvicorn, SQLAlchemy, Alembic, PostgreSQL (psycopg 3), Argon2, PyJWT, Stripe.
+
 ## Endpoints
 
 | Route                                             | Purpose                                                |
 | ------------------------------------------------- | ------------------------------------------------------ |
 | `GET /health`, `GET /ready`                       | Liveness / readiness probes                            |
+| `GET /v1/billing/plans`                           | Offers and their limits                                |
+| `POST /v1/billing/checkout`, `/portal`            | Stripe subscription and customer portal                |
+| `POST /v1/billing/webhook`                        | Stripe events (signed)                                 |
+| `POST /v1/account/code`                           | Redeem a code on an existing account                   |
 | `GET /v1/auth/registration`                       | Registration mode and public sign-in client ids        |
 | `POST /v1/auth/register`, `/login`                | Email/password account                                 |
 | `POST /v1/auth/google`, `/apple`                  | Sign in with Google / Apple (ID token)                 |
@@ -63,17 +71,31 @@ full list and defaults). The main ones:
 | `THECODE_APPLE_TEAM_ID`, `_KEY_ID`, `_PRIVATE_KEY`            | Apple token revocation on account deletion           |
 | `THECODE_MAIL_TRANSPORT`                                      | `log` (development) or `smtp`, with `THECODE_MAIL_*` |
 
-The production instance runs with open registration.
+| `THECODE_PLANS_ENABLED` | Apply the free plan limits (default: true) |
+| `THECODE_STRIPE_SECRET_KEY`, `_PRICE_ID`, `_WEBHOOK_SECRET` | Payments: set all three or none |
+
+A `.env` file in the working directory is read as well. The production instance runs with open
+registration.
 
 ## Development
 
+Prerequisites: Python 3.11+ and a PostgreSQL database. The default URL is
+`postgresql+psycopg://thecode:thecode@localhost:5432/thecode`, which this container matches:
+
+```sh
+docker run -d --name thecode-db -p 5432:5432 -e POSTGRES_USER=thecode \
+  -e POSTGRES_PASSWORD=thecode -e POSTGRES_DB=thecode postgres:18-alpine
+```
+
 ```sh
 cd apps/api
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[test]'
 alembic upgrade head                 # against THECODE_DATABASE_URL
 uvicorn thecode_api.main:app --reload
 ```
+
+The API listens on http://localhost:8000 (documentation on `/docs`).
 
 ### Tests
 

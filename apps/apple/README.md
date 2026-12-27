@@ -72,6 +72,9 @@ https://apps.apple.com/app/thecode-password-manager/id6753169043
 
 ### From source
 
+Prerequisites: macOS with Xcode. The apps target iOS / iPadOS 15.0+ (15.6+ for AutoFill) and macOS
+14.6+.
+
 Open `thecode.xcodeproj` in Xcode and run the `TheCode` (iOS / iPadOS) or `TheCode for Mac` scheme.
 
 ## 🛠 Development

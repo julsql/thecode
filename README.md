@@ -80,15 +80,43 @@ precisely because neither suite tested the other's cases.
 handle out-of-project references poorly. `scripts/check-shared.sh` fails the build if any copy
 drifts from the source.
 
+## Stack
+
+| Component | Technologies                                        |
+| --------- | --------------------------------------------------- |
+| Website   | Vue 3, Vue Router, Vite, TypeScript, Vitest         |
+| Extension | JavaScript, Manifest V3, Jest, Playwright           |
+| Android   | Java 17, XML + Material Components 3, Gradle, JUnit |
+| Apple     | Swift, Xcode                                        |
+| CLI       | Python                                              |
+| API       | FastAPI, SQLAlchemy, Alembic, PostgreSQL            |
+
+## Prerequisites
+
+Only what the component you work on needs:
+
+- **Website, extension, end-to-end tests**: Node.js and npm (CI uses Node 26)
+- **CLI and API**: Python 3.11+ (CI runs 3.11 and 3.15)
+- **Android**: Android SDK (platform 37) and a JDK (CI uses 25; the sources target Java 17)
+- **Apple**: macOS with Xcode
+- **API tests or a local database**: Docker
+
 ## Getting started
 
 ```sh
-make setup              # local dev environment
-make test-conformance   # shared vectors across implementations
-make test               # everything except the native platforms
+git clone https://github.com/julsql/thecode.git
+cd thecode
+make setup              # local environment: CLI venv (apps/cli/.venv), npm deps, git hooks
+make test-conformance   # shared vectors across implementations (includes the Android tests)
+make test               # shared/ check, extension, website and CLI tests
 make test-e2e           # Playwright on the extension
+make pack-extension     # build the extension into dist/extension/
 make sync-shared        # after editing anything in shared/
 ```
+
+`make setup` does not cover the API or `e2e/`: before the first `make test-e2e`, run
+`cd e2e && npm ci && npx playwright install chromium`. `make test-conformance` needs the Android
+SDK (set `ANDROID_HOME`).
 
 Apple conformance needs an iOS simulator, so it lives in its own target:
 
@@ -96,7 +124,33 @@ Apple conformance needs an iOS simulator, so it lives in its own target:
 make test-conformance-apple
 ```
 
-Each app's README covers its own build and tests.
+## Running the applications
+
+| Component | From the repository root                                   | Details                            |
+| --------- | ---------------------------------------------------------- | ---------------------------------- |
+| Website   | `cd apps/website && npm install && npm run dev`            | [README](apps/website/README.md)   |
+| Extension | `make pack-extension`, then load `dist/extension/<target>` | [README](apps/extension/README.md) |
+| Android   | `cd apps/android && ./gradlew installDebug`                | [README](apps/android/README.md)   |
+| Apple     | open `apps/apple/thecode.xcodeproj` in Xcode               | [README](apps/apple/README.md)     |
+| CLI       | `pip install ./apps/cli`, then `thecode -p <key> <site>`   | [README](apps/cli/README.md)       |
+| API       | `uvicorn thecode_api.main:app` (needs PostgreSQL)          | [README](apps/api/README.md)       |
+
+## Configuration
+
+The clients need no configuration to generate passwords. The optional sync API is configured
+through `THECODE_*` environment variables (see [apps/api/README.md](apps/api/README.md)); Google
+sign-in in the Apple apps needs a client id (see [apps/apple/README.md](apps/apple/README.md)).
+
+## CI, deployment and releases
+
+- `conformance.yml` runs the shared vectors on every pull request; `android.yml`, `api.yml`,
+  `cli.yml` and `extension.yml` run when their component (or what they depend on) changes.
+- `security.yml` looks for committed secrets and vulnerable dependencies, and scans the code and the
+  website image.
+- A push to `main` touching the website or the API builds a Docker image, pushes it to GHCR and
+  notifies Keel, which redeploys it on Kubernetes.
+- `release-please` opens a single release pull request for the whole repository; tags and changelogs
+  are per component. Publishing to the stores is done separately.
 
 ## Contributing
 
