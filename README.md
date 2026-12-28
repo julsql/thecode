@@ -51,17 +51,17 @@ monorepo.
 
 ## Layout
 
-| Path              | What it is                                                                      |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `shared/`         | **Source of truth.** Test vectors, specs, fixtures, public suffix list          |
-| `apps/website/`   | Vue 3 + Vite web app — [thecode.julsql.fr](https://thecode.julsql.fr)           |
-| `apps/extension/` | Browser extension (Chrome, Firefox desktop, Edge, Brave)                        |
-| `apps/android/`   | Android app (Java) with an autofill service                                     |
-| `apps/apple/`     | iOS, iPadOS and macOS apps (Swift) with AutoFill credential providers           |
-| `apps/cli/`       | Python CLI                                                                      |
-| `apps/api/`       | FastAPI sync service (zero-knowledge, PostgreSQL) — optional, deployed with k8s |
-| `e2e/`            | Playwright end-to-end tests of the extension                                    |
-| `scripts/`        | Shared-file sync and conformance helpers                                        |
+| Path                                          | What it is                                                                      |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `shared/`                                     | **Source of truth.** Test vectors, specs, fixtures, public suffix list          |
+| [`apps/website/`](apps/website/README.md)     | Vue 3 + Vite web app — [thecode.julsql.fr](https://thecode.julsql.fr)           |
+| [`apps/extension/`](apps/extension/README.md) | Browser extension (Chrome, Firefox desktop, Edge, Brave)                        |
+| [`apps/android/`](apps/android/README.md)     | Android app (Java) with an autofill service                                     |
+| [`apps/apple/`](apps/apple/README.md)         | iOS, iPadOS and macOS apps (Swift) with AutoFill credential providers           |
+| [`apps/cli/`](apps/cli/README.md)             | Python CLI                                                                      |
+| [`apps/api/`](apps/api/README.md)             | FastAPI sync service (zero-knowledge, PostgreSQL) — optional, deployed with k8s |
+| [`e2e/`](e2e/README.md)                       | Playwright end-to-end tests of the extension                                    |
+| `scripts/`                                    | Shared-file sync and conformance helpers                                        |
 
 Specs live in `shared/spec/`: `algo-v2.md`, `vault-sync.md`, `vault-transfer.md`,
 `vault-merge.md`, `vault-lock.md`, `default-settings.md`, `fingerprint.md`, `key-strength.md`.

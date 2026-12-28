@@ -68,37 +68,17 @@ TheCode would have computed.
 
 ## Architecture
 
-```
-app/src/main/java/fr/juliette/thecode/
-├── Code.java                 ← v1 algorithm (port of PasswordUtils.swift)
-├── CodeV2.java               ← v2 algorithm (PBKDF2 + HMAC)
-├── Generator.java            ← v1 / v2 choice, settings → password
-├── Preferences.java          ← settings (SharedPreferences) and secrets (EncryptedSharedPreferences)
-├── SessionLock.java          ← session and lock grace period
-├── AutoSync.java             ← automatic synchronisation
-├── KeyStrength.java          ← key strength
-├── Fingerprint.java          ← key fingerprint
-├── LaunchActivity.java       ← splash + theme setup
-├── MainActivity.java         ← Material 3 main screen
-├── VaultActivity.java        ← vault, account, synchronisation
-├── autofill/
-│   ├── TheCodeAutofillService.java   ← Android Autofill service
-│   ├── AutofillAuthActivity.java     ← transparent screen + BiometricPrompt
-│   ├── StructureParser.java          ← username / password field detection
-│   ├── DomainNormalizer.java         ← domain canonicalisation
-│   └── PublicSuffixList.java         ← Public Suffix List
-├── vault/
-│   ├── Vault.java, VaultEntry.java   ← vault and merge
-│   ├── VaultLock.java                ← vault lock
-│   ├── Sync.java, SyncScheduler.java ← sync API client
-│   ├── Transfer.java                 ← encrypted transfer (TC2)
-│   └── DefaultSettings.java          ← synchronised default settings
-└── transfer/
-    └── TransferActivity.java, Qr*.java ← QR code: rendering, camera scan, reassembly
-```
+Packages under `app/src/main/java/fr/juliette/thecode/`:
 
-The algorithms are deliberately isolated (`Code.java`, `CodeV2.java`) so they can be tested on the
-JVM, without any Android dependency.
+| Package     | Role                                                              |
+| ----------- | ----------------------------------------------------------------- |
+| (root)      | Password algorithms, settings, session, synchronisation, main UI  |
+| `autofill/` | Android Autofill service and domain detection                     |
+| `vault/`    | Vault, merge, lock, sync API client, encrypted transfer           |
+| `transfer/` | QR code transfer screens                                          |
+
+The algorithms are deliberately isolated (`Code.java` for v1, `CodeV2.java` for v2) so they can be
+tested on the JVM, without any Android dependency.
 
 ## Test vectors
 
