@@ -1,97 +1,80 @@
 # TheCode API
 
-Optional sync service for TheCode: accounts, and end-to-end encrypted storage of each account's
-vault and default settings. FastAPI + SQLAlchemy + PostgreSQL, deployed on Kubernetes.
+Optional sync service of [TheCode](../../README.md): accounts and end-to-end encrypted storage of vaults
+and default settings. FastAPI and PostgreSQL.
 
-Production: https://thecode-api.julsql.fr
+> [thecode-api.julsql.fr](https://thecode-api.julsql.fr)
 
-## Zero knowledge
+## Features
 
-The service never sees a master key, a generated password, or a readable vault entry.
+- Zero knowledge: never sees a master key, a password or a readable vault entry
+- Email (Argon2id), Google and Apple sign-in, device management, export and deletion
+- Encrypted vault and settings sync (merging happens on clients), Stripe plans
 
-- Each vault entry (and the default settings) is encrypted on the client with **AES-256-GCM**, with
-  the entry id as associated data, so a block cannot be replayed under another id.
-- The encryption key is derived on the client from the master key and a **per-account salt**
-  (`kdf_salt`, 16 random bytes drawn by the server at account creation and returned with the
-  tokens).
-- The server stores opaque blocks, a revision number and timestamps, and merges nothing: merging
-  happens on the clients (`shared/spec/vault-merge.md`).
+## Getting started
 
-What it does hold: the account email, the account password as an **Argon2id** hash (none for
-Google- or Apple-only accounts), refresh tokens and the list of connected devices.
+### Prerequisites
 
-Full protocol: `shared/spec/vault-sync.md` and `shared/spec/default-settings.md`.
+Python 3.11+ and PostgreSQL, for example:
 
-## Endpoints
+```sh
+docker run -d --name thecode-db -p 5432:5432 -e POSTGRES_USER='<user>' \
+  -e POSTGRES_PASSWORD='<password>' -e POSTGRES_DB=thecode postgres:18-alpine
+export THECODE_DATABASE_URL='postgresql+psycopg://<user>:<password>@localhost:5432/thecode'
+```
 
-| Route                                             | Purpose                                                |
-| ------------------------------------------------- | ------------------------------------------------------ |
-| `GET /health`, `GET /ready`                       | Liveness / readiness probes                            |
-| `GET /v1/auth/registration`                       | Registration mode and public sign-in client ids        |
-| `POST /v1/auth/register`, `/login`                | Email/password account                                 |
-| `POST /v1/auth/google`, `/apple`                  | Sign in with Google / Apple (ID token)                 |
-| `POST /v1/auth/refresh`, `/logout`                | Token rotation, sign-out                               |
-| `GET /v1/auth/me`                                 | Account state, `kdf_salt`                              |
-| `POST /v1/auth/verify`, `/verify/resend`          | Email address confirmation                             |
-| `POST /v1/auth/password/forgot`, `/reset`         | Password reset                                         |
-| `GET /v1/vault?since=`, `POST`, `DELETE`          | Pull, push, delete encrypted vault entries             |
-| `GET /v1/settings`, `PUT`                         | Encrypted default settings                             |
-| `GET /v1/account/devices`, `DELETE /devices/{id}` | Connected devices                                      |
-| `POST /v1/account/password`, `/email`             | Change password / email                                |
-| `DELETE /v1/account/google`, `/apple`             | Unlink a sign-in provider                              |
-| `GET /v1/account/export`                          | Export of everything the account holds                 |
-| `DELETE /v1/account`                              | Account deletion (Apple tokens are revoked on the way) |
-
-The interactive OpenAPI documentation is served at `/docs`.
-
-## Configuration
-
-Everything comes from the environment, prefixed `THECODE_` (see `thecode_api/config.py` for the
-full list and defaults). The main ones:
-
-| Variable                                                      | Role                                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------- |
-| `THECODE_ENVIRONMENT`                                         | `production` enforces a JWT secret                   |
-| `THECODE_DATABASE_URL`                                        | PostgreSQL URL (`postgresql+psycopg://…`)            |
-| `THECODE_JWT_SECRET`                                          | Token signing secret — required in production        |
-| `THECODE_REGISTRATION_MODE`                                   | `open` (default), `quota`, `invite` or `closed`      |
-| `THECODE_INVITE_CODE`                                         | Code required in `invite` mode                       |
-| `THECODE_CORS_ORIGINS`                                        | Browser origins allowed (comma-separated)            |
-| `THECODE_SITE_URL`                                            | Public website, for links in emails                  |
-| `THECODE_GOOGLE_CLIENT_ID`, `THECODE_GOOGLE_EXTRA_CLIENT_IDS` | Accepted Google audiences; empty disables Google     |
-| `THECODE_APPLE_CLIENT_IDS`, `THECODE_APPLE_WEB_CLIENT_ID`     | Accepted Apple audiences; empty disables Apple       |
-| `THECODE_APPLE_TEAM_ID`, `_KEY_ID`, `_PRIVATE_KEY`            | Apple token revocation on account deletion           |
-| `THECODE_MAIL_TRANSPORT`                                      | `log` (development) or `smtp`, with `THECODE_MAIL_*` |
-
-The production instance runs with open registration.
-
-## Development
+### Installation
 
 ```sh
 cd apps/api
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[test]'
-alembic upgrade head                 # against THECODE_DATABASE_URL
-uvicorn thecode_api.main:app --reload
+alembic upgrade head
 ```
 
-### Tests
+### Run
+
+```sh
+uvicorn thecode_api.main:app --reload   # http://localhost:8000
+```
+
+## Configuration
+
+Environment variables (or `.env`) prefixed `THECODE_`; full list in `thecode_api/config.py`.
+
+| Variable | Role |
+| --- | --- |
+| `THECODE_ENVIRONMENT` | `production` enforces a JWT secret |
+| `THECODE_DATABASE_URL` | PostgreSQL URL (default in `thecode_api/config.py`) |
+| `THECODE_JWT_SECRET` | Token signing secret, required in production |
+| `THECODE_REGISTRATION_MODE` | `open` (default), `quota`, `invite` (`THECODE_INVITE_CODE`) or `closed` |
+| `THECODE_CORS_ORIGINS`, `THECODE_SITE_URL` | Browser origins, website for email links |
+| `THECODE_GOOGLE_CLIENT_ID`, `THECODE_GOOGLE_EXTRA_CLIENT_IDS` | Google sign-in; empty disables |
+| `THECODE_APPLE_CLIENT_IDS`, `THECODE_APPLE_WEB_CLIENT_ID` | Apple sign-in; empty disables |
+| `THECODE_APPLE_TEAM_ID`, `_KEY_ID`, `_PRIVATE_KEY` | Apple token revocation |
+| `THECODE_MAIL_TRANSPORT` | `log` or `smtp` (with `THECODE_MAIL_*`) |
+| `THECODE_PLANS_ENABLED` | Free plan limits (default true) |
+| `THECODE_STRIPE_SECRET_KEY`, `_PRICE_ID`, `_WEBHOOK_SECRET` | Payments: all three or none |
+
+## Usage
+
+OpenAPI documentation on `/docs`; health on `/health` and `/ready`; routes under `/v1/`. Protocol:
+`shared/spec/vault-sync.md` and `default-settings.md`.
+
+More: [docs/api.md](../../docs/api.md).
+
+## Tests
 
 ```sh
 ruff check .
-python -m pytest
+python -m pytest   # Docker required unless THECODE_TEST_DATABASE_URL is set
 ```
-
-The tests start a throwaway PostgreSQL with testcontainers (Docker required), unless
-`THECODE_TEST_DATABASE_URL` points to an existing database.
 
 ## Deployment
 
-`.github/workflows/api.yml` runs the tests against PostgreSQL, builds the image from `Dockerfile`
-(multi-stage, non-root user, uvicorn with two workers) and pushes it to
-`ghcr.io/julsql/thecode/api`. It then calls the **Keel** webhook, which redeploys the Kubernetes
-deployment on the new `latest` tag. Migrations are applied with `alembic upgrade head`.
+A push to `main` builds the image and **redeploys production** on Kubernetes; migrations are applied
+with `alembic upgrade head`.
 
 ## License
 
-Apache License 2.0 — see the repository's `LICENSE`.
+[Apache 2.0](../../LICENSE).

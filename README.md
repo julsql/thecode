@@ -1,33 +1,17 @@
 # TheCode
 
-Deterministic password manager: one master key plus a site name gives you the same password every
-time, on every device. No password is ever stored — each one is recomputed on demand.
+Deterministic password manager: one master key plus a site name gives you the same password on every
+device, without storing it. Website, browser extension, Android, Apple and CLI clients, plus an
+optional FastAPI sync service.
 
-- **Algorithm v2**: PBKDF2-SHA256 (600,000 iterations) on the master key, then HMAC-SHA256 over the
-  site, the login and a counter. v1 (`SHA-256(site + key)`) is only kept for one-off generation, to
-  find a password set on a site before v2.
-- **Local vault** (optional): remembers each site's settings and username — never a password.
-  Unlocked with biometrics in the apps, or with the master key in the extension, on the website and
-  on devices without authentication. "Lock" locks the whole session.
-- **Account and sync** (optional): email/password (every client, CLI included), Google on the
-  graphical clients, Apple on the Apple apps and the website. Registration is open. The vault and the default settings sync automatically, end-to-end encrypted
-  (per-account salt, AES-256-GCM bound to each entry id): the server only ever sees opaque blocks.
-- **Transfer without an account**: encrypted QR code or file (`TC2` format).
-- **Autofill**: Android autofill service, iOS/macOS AutoFill credential providers (with the
-  username), in-page menu in the browser extension.
-- Master key strength guidance, account deletion from the apps.
-- No ads, no trackers, open source.
-
-Five clients share one algorithm, plus an optional sync API — which is exactly why this is a
-monorepo.
-
-## Screenshots
+> [thecode.julsql.fr](https://thecode.julsql.fr) ·
+> [App Store](https://apps.apple.com/app/thecode-password-manager/id6753169043) ·
+> [Chrome](https://chromewebstore.google.com/detail/thecode/jeknefpalcipdlnbeboefonmnlejepen) ·
+> [Firefox](https://addons.mozilla.org/fr/firefox/addon/thecode/)
 
 <p align="center">
   <img src="docs/screenshots/website.png" alt="Website" width="90%">
 </p>
-
-### iPhone · Android
 
 <p align="center">
   <img src="docs/screenshots/iphone-generate.png" alt="iPhone: generator" width="24%">
@@ -36,80 +20,82 @@ monorepo.
   <img src="docs/screenshots/android-autofill.png" alt="Android: autofill" width="24%">
 </p>
 
-### macOS
-
 <p align="center">
   <img src="docs/screenshots/macos-generate.png" alt="macOS app" width="90%">
 </p>
-
-### Browser extensions
 
 <p align="center">
   <img src="docs/screenshots/extension-popup.png" alt="Extension popup" width="49%">
   <img src="docs/screenshots/extension-autofill.png" alt="In-page suggestion" width="49%">
 </p>
 
-## Layout
+## Features
 
-| Path              | What it is                                                                      |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `shared/`         | **Source of truth.** Test vectors, specs, fixtures, public suffix list          |
-| `apps/website/`   | Vue 3 + Vite web app — [thecode.julsql.fr](https://thecode.julsql.fr)           |
-| `apps/extension/` | Browser extension (Chrome, Firefox desktop, Edge, Brave)                        |
-| `apps/android/`   | Android app (Java) with an autofill service                                     |
-| `apps/apple/`     | iOS, iPadOS and macOS apps (Swift) with AutoFill credential providers           |
-| `apps/cli/`       | Python CLI                                                                      |
-| `apps/api/`       | FastAPI sync service (zero-knowledge, PostgreSQL) — optional, deployed with k8s |
-| `e2e/`            | Playwright end-to-end tests of the extension                                    |
-| `scripts/`        | Shared-file sync and conformance helpers                                        |
+- v2 algorithm: PBKDF2-SHA256 (600,000 iterations) then HMAC-SHA256 over site, login and counter; v1
+  kept for one-off generation of old passwords
+- Optional local vault of site settings and usernames, never passwords
+- Optional account: end-to-end encrypted sync (AES-256-GCM)
+- Encrypted transfer by QR code or file without an account
+- Autofill on Android, iOS, macOS and in browsers
+- No ads, no trackers
 
-Specs live in `shared/spec/`: `algo-v2.md`, `vault-sync.md`, `vault-transfer.md`,
-`vault-merge.md`, `vault-lock.md`, `default-settings.md`, `fingerprint.md`, `key-strength.md`.
+## Components
 
-## Why a monorepo
+- [`apps/website`](apps/website/README.md) — Vue web app
+- [`apps/extension`](apps/extension/README.md) — Browser extension
+- [`apps/android`](apps/android/README.md) — Android app
+- [`apps/apple`](apps/apple/README.md) — iOS, iPadOS and macOS apps
+- [`apps/cli`](apps/cli/README.md) — Python CLI
+- [`apps/api`](apps/api/README.md) — Sync service (optional)
+- [`e2e`](e2e/README.md) — End-to-end tests of the extension
+- `shared/` — **Source of truth**: test vectors, specs (`shared/spec/`), fixtures
+- `scripts/` — Shared-file sync and conformance helpers
 
-The same password must come out of all five clients, byte for byte. A one-character divergence
-locks a user out of their accounts.
-
-`shared/test-vectors.json` holds the frozen v1 and v2 vectors, and every client is tested against
-that one file. Per-platform tests were not enough: Android and Apple each had their own
-domain-normalisation tests, with different cases, and the divergence between them survived
-precisely because neither suite tested the other's cases.
-
-`shared/` is copied into each toolchain rather than referenced in place, because Xcode and Gradle
-handle out-of-project references poorly. `scripts/check-shared.sh` fails the build if any copy
-drifts from the source.
+Design and releases: [docs/architecture.md](docs/architecture.md).
 
 ## Getting started
 
-```sh
-make setup              # local dev environment
-make test-conformance   # shared vectors across implementations
-make test               # everything except the native platforms
-make test-e2e           # Playwright on the extension
-make sync-shared        # after editing anything in shared/
-```
+### Prerequisites
 
-Apple conformance needs an iOS simulator, so it lives in its own target:
+Only what the component you work on needs: Node.js (website, extension, e2e), Python 3.11+ (CLI, API),
+Android SDK and JDK (Android), Xcode (Apple), Docker (API tests).
+
+### Installation
 
 ```sh
-make test-conformance-apple
+git clone https://github.com/julsql/thecode.git
+cd thecode
+make setup   # CLI venv, npm dependencies, git hooks (not the API nor e2e/)
 ```
 
-Each app's README covers its own build and tests.
+### Run
 
-## Contributing
+See each component's README.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: never edit a copy of a `shared/` file — edit the
-source and run `make sync-shared`.
+## Configuration
 
-The `v1` and `v2` sections of `shared/test-vectors.json` are **frozen**: those passwords are in
-production. If conformance fails, fix the implementation, never the vector. Changes that alter an
-existing password are listed in [docs/BREAKING-CHANGES.md](docs/BREAKING-CHANGES.md).
+Generating passwords needs none. The sync service uses `THECODE_*` variables
+([API](apps/api/README.md#configuration)); Google sign-in in the Apple apps needs a client id
+([Apple](apps/apple/README.md#configuration)).
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org).
+## Tests
+
+```sh
+make test-conformance         # shared vectors (needs ANDROID_HOME)
+make test-conformance-apple   # needs an iOS simulator
+make test                     # shared/ check, extension, website and CLI
+make test-e2e                 # see e2e/README.md first
+```
+
+**Never edit a copy of a `shared/` file** (edit the source, then `make sync-shared`) **nor the frozen
+v1/v2 test vectors**: those passwords are in production. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[breaking changes](docs/BREAKING-CHANGES.md).
+
+## Deployment
+
+A push to `main` touching the website or the API **redeploys production**. `release-please` handles
+tags and changelogs per component; store publication is separate.
 
 ## License
 
-[Apache License 2.0](LICENSE) for the whole repository, except `apps/cli/`, which is under the
-[MIT License](apps/cli/LICENSE).
+[Apache 2.0](LICENSE), except `apps/cli/` under [MIT](apps/cli/LICENSE).
