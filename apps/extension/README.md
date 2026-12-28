@@ -42,6 +42,8 @@ Permissions: `storage` (vault, session), `activeTab` (current site), `identity` 
 sign-in), `<all_urls>` (find password fields; nothing from the page is sent). Store answers:
 `docs/store-privacy.md`; [privacy policy](https://thecode.julsql.fr/en/privacy).
 
+More: [docs/extension.md](../../docs/extension.md).
+
 ## Tests
 
 ```sh

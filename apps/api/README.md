@@ -61,6 +61,8 @@ Environment variables (or `.env`) prefixed `THECODE_`; full list in `thecode_api
 OpenAPI documentation on `/docs`; health on `/health` and `/ready`; routes under `/v1/`. Protocol:
 `shared/spec/vault-sync.md` and `default-settings.md`.
 
+More: [docs/api.md](../../docs/api.md).
+
 ## Tests
 
 ```sh

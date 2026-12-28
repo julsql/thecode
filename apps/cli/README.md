@@ -48,6 +48,8 @@ Vault, default settings and session are stored in `~/.config/thecode/` (or `$XDG
 | `--export`, `--import CODE` | Encrypted transfer (`TC2`) |
 | `--register EMAIL` (`--code`), `--login EMAIL`, `--logout`, `--sync`, `--endpoint URL` | Account |
 
+More: [docs/cli.md](../../docs/cli.md).
+
 ## Tests
 
 ```sh

@@ -51,6 +51,8 @@ optional FastAPI sync service.
 - `shared/` — **Source of truth**: test vectors, specs (`shared/spec/`), fixtures
 - `scripts/` — Shared-file sync and conformance helpers
 
+Design and releases: [docs/architecture.md](docs/architecture.md).
+
 ## Getting started
 
 ### Prerequisites

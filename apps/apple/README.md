@@ -29,6 +29,8 @@ Open `thecode.xcodeproj` and run the `TheCode` or `TheCode for Mac` scheme. File
 OAuth client of type iOS for bundle id `fr.julsql.thecode`). The same id, and the bundle id for Sign in
 with Apple, must be accepted by the [API](../api/README.md#configuration).
 
+More: [docs/apple.md](../../docs/apple.md).
+
 ## Usage
 
 Enable AutoFill in Settings → Passwords → Password Options (iOS) or System Settings → General →

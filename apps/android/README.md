@@ -27,6 +27,8 @@ From `apps/android/`, with a device or emulator:
 
 Enable autofill in Settings → Passwords → Autofill service → TheCode.
 
+More: [docs/android.md](../../docs/android.md).
+
 ## Tests
 
 ```sh
