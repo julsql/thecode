@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/julsql/thecode/compare/cli-v3.0.0...cli-v3.0.1) (2027-01-01)
+
+
+### Documentation
+
+* rewrite the READMEs in English with setup and usage instructions ([#45](https://github.com/julsql/thecode/issues/45)) ([29a5239](https://github.com/julsql/thecode/commit/29a5239c5aeb8e70d20a12e2cd80473818511566))
+
 ## [3.0.0](https://github.com/julsql/thecode/compare/cli-v2.0.0...cli-v3.0.0) (2026-09-27)
 
 
