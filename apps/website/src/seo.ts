@@ -1,4 +1,12 @@
-import { LANGS, OG_LOCALE, PAGE_META, SITE_ORIGIN, pageUrl, resolvePage } from "./seoMeta";
+import {
+  LANGS,
+  OG_IMAGE,
+  OG_LOCALE,
+  PAGE_META,
+  SITE_ORIGIN,
+  pageUrl,
+  resolvePage,
+} from "./seoMeta";
 
 export { SITE_ORIGIN };
 
@@ -46,6 +54,10 @@ export function syncHead(path: string, lang: string, doc: Document = document): 
   setMeta(doc, "property", "og:description", meta.description);
   setMeta(doc, "property", "og:url", pageUrl(l, page));
   setMeta(doc, "property", "og:locale", OG_LOCALE[l]);
+  setMeta(doc, "property", "og:image", OG_IMAGE[l].url);
+  setMeta(doc, "property", "og:image:alt", OG_IMAGE[l].alt);
+  setMeta(doc, "name", "twitter:image", OG_IMAGE[l].url);
+  setMeta(doc, "name", "twitter:image:alt", OG_IMAGE[l].alt);
   doc.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((m) => m.remove());
   for (const other of LANGS.filter((x) => x !== l)) {
     const m = doc.createElement("meta");
