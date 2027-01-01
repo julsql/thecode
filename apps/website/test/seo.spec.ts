@@ -4,8 +4,10 @@ import { resolve } from "node:path";
 import { syncHead } from "@/seo";
 import {
   LANGS,
+  OG_IMAGE,
   PAGE_META,
   SEO_PLACEHOLDER,
+  SITE_ORIGIN,
   prerenderTargets,
   renderPageHtml,
   resolvePage,
@@ -63,10 +65,15 @@ describe("index.html", () => {
     expect(html).toContain('<link rel="canonical" href="https://thecode.julsql.fr/fr/pricing" />');
     expect(html).toContain('hreflang="en" href="https://thecode.julsql.fr/en/pricing"');
     expect(html).toContain('hreflang="x-default" href="https://thecode.julsql.fr/en/pricing"');
-    expect(html).toContain('property="og:image" content="https://thecode.julsql.fr/logo.png"');
+    expect(html).toContain('property="og:image" content="https://thecode.julsql.fr/banner-fr.png"');
+    expect(html).toContain(
+      'name="twitter:image" content="https://thecode.julsql.fr/banner-fr.png"',
+    );
+    expect(html).toContain('property="og:image:width" content="1200"');
+    expect(html).toContain('property="og:image:height" content="630"');
     expect(html).toContain('property="og:locale" content="fr_FR"');
     expect(html).toContain('property="og:url" content="https://thecode.julsql.fr/fr/pricing"');
-    expect(html).toContain('name="twitter:card" content="summary"');
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
     expect(html).not.toContain(SEO_PLACEHOLDER);
   });
 });
@@ -102,6 +109,25 @@ describe("syncHead", () => {
     expect([...alts].map((m) => m.getAttribute("content"))).toEqual(["en_US"]);
     const fr = document.head.querySelector<HTMLLinkElement>('link[hreflang="fr"]');
     expect(fr?.href).toBe("https://thecode.julsql.fr/fr/contact");
+  });
+
+  it("switches the link preview banner with the language", () => {
+    const content = (sel: string) => document.head.querySelector(sel)?.getAttribute("content");
+    for (const lang of LANGS) {
+      syncHead(`/${lang}/about`, lang);
+      expect(content('meta[property="og:image"]')).toBe(OG_IMAGE[lang].url);
+      expect(content('meta[property="og:image:alt"]')).toBe(OG_IMAGE[lang].alt);
+      expect(content('meta[name="twitter:image"]')).toBe(OG_IMAGE[lang].url);
+    }
+  });
+
+  it("ships a 1200×630 banner file for every language", () => {
+    for (const lang of LANGS) {
+      const file = OG_IMAGE[lang].url.replace(SITE_ORIGIN, "../public");
+      const png = readFileSync(resolve(__dirname, file));
+      // Largeur et hauteur dans le chunk IHDR du PNG.
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    }
   });
 
   it("leaves private pages without page metadata", () => {

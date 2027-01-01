@@ -9,10 +9,22 @@
  */
 export const SITE_ORIGIN = "https://thecode.julsql.fr";
 export const SITE_NAME = "TheCode";
-export const OG_IMAGE = `${SITE_ORIGIN}/logo.png`;
 export const LANGS = ["en", "fr"] as const;
 export type SeoLang = (typeof LANGS)[number];
 export const OG_LOCALE: Record<SeoLang, string> = { en: "en_US", fr: "fr_FR" };
+
+/** Bannière d'aperçu des liens (1200×630), une par langue. */
+export const OG_IMAGE: Record<SeoLang, { url: string; alt: string }> = {
+  en: {
+    url: `${SITE_ORIGIN}/banner-en.png`,
+    alt: "TheCode — Your passwords, rebuilt and never stored",
+  },
+  fr: {
+    url: `${SITE_ORIGIN}/banner-fr.png`,
+    alt: "TheCode — Vos mots de passe, recalculés et jamais stockés",
+  },
+};
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
 export interface PageMeta {
   title: string;
@@ -134,6 +146,7 @@ export function resolvePage(path: string): { lang: SeoLang; page: string } | nul
 export function headTags(lang: SeoLang, page: string): string {
   const meta = PAGE_META[page]![lang];
   const url = pageUrl(lang, page);
+  const image = OG_IMAGE[lang];
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const other = LANGS.filter((l) => l !== lang);
   return [
@@ -147,16 +160,17 @@ export function headTags(lang: SeoLang, page: string): string {
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
-    `<meta property="og:image:width" content="480" />`,
-    `<meta property="og:image:height" content="480" />`,
-    `<meta property="og:image:alt" content="${SITE_NAME} logo" />`,
+    `<meta property="og:image" content="${image.url}" />`,
+    `<meta property="og:image:width" content="${OG_IMAGE_SIZE.width}" />`,
+    `<meta property="og:image:height" content="${OG_IMAGE_SIZE.height}" />`,
+    `<meta property="og:image:alt" content="${esc(image.alt)}" />`,
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
     ...other.map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`),
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
-    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
+    `<meta name="twitter:image" content="${image.url}" />`,
+    `<meta name="twitter:image:alt" content="${esc(image.alt)}" />`,
   ].join("\n    ");
 }
 
