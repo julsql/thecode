@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0](https://github.com/julsql/thecode/compare/website-v3.1.0...website-v3.2.0) (2027-01-01)
+
+
+### Features
+
+* **website:** use a localized social banner for link previews ([#47](https://github.com/julsql/thecode/issues/47)) ([c2dff48](https://github.com/julsql/thecode/commit/c2dff48b0fb7ca1731bbfb1752fe88a2cf268f9a))
+
 ## [3.1.0](https://github.com/julsql/thecode/compare/website-v3.0.0...website-v3.1.0) (2026-12-23)
 
 
