@@ -66,7 +66,9 @@ describe("index.html", () => {
     expect(html).toContain('hreflang="en" href="https://thecode.julsql.fr/en/pricing"');
     expect(html).toContain('hreflang="x-default" href="https://thecode.julsql.fr/en/pricing"');
     expect(html).toContain('property="og:image" content="https://thecode.julsql.fr/banner-fr.png"');
-    expect(html).toContain('name="twitter:image" content="https://thecode.julsql.fr/banner-fr.png"');
+    expect(html).toContain(
+      'name="twitter:image" content="https://thecode.julsql.fr/banner-fr.png"',
+    );
     expect(html).toContain('property="og:image:width" content="1200"');
     expect(html).toContain('property="og:image:height" content="630"');
     expect(html).toContain('property="og:locale" content="fr_FR"');
